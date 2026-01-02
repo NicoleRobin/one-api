@@ -3,6 +3,7 @@ version: '3.4'
 services:
   one-api:
     image: "${REGISTRY:-docker.io}/justsong/one-api:latest"
+    platform: linux/amd64
     container_name: one-api
     restart: always
     command: --log-dir /app/logs
@@ -27,11 +28,15 @@ services:
       interval: 30s
       timeout: 10s
       retries: 3
+    networks:
+      - one-api
 
   redis:
     image: "${REGISTRY:-docker.io}/redis:latest"
     container_name: redis
     restart: always
+    networks:
+      - one-api
 
   db:
     image: "${REGISTRY:-docker.io}/mysql:8.2.0"
@@ -39,11 +44,14 @@ services:
     container_name: mysql
     volumes:
       - ./data/mysql:/var/lib/mysql  # 挂载目录，持久化存储
-    ports:
-      - '3306:3306'
     environment:
       TZ: Asia/Shanghai   # 设置时区
       MYSQL_ROOT_PASSWORD: 'OneAPI@justsong' # 设置 root 用户的密码
       MYSQL_USER: oneapi   # 创建专用用户
       MYSQL_PASSWORD: '123456'    # 设置专用用户密码
       MYSQL_DATABASE: one-api   # 自动创建数据库
+    networks:
+      - one-api
+
+networks:
+  one-api: 
